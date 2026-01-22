@@ -1,0 +1,36 @@
+package com.gymtracker.controller;
+
+import com.gymtracker.model.entity.User;
+import com.gymtracker.service.UserService;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import java.security.Principal;
+
+@Controller
+@RequestMapping("/settings")
+public class SettingsController {
+
+    private final UserService userService;
+
+    public SettingsController(UserService userService) {
+        this.userService = userService;
+    }
+
+    @GetMapping
+    public String settingsPage(Principal principal, Model model) {
+        User user = userService.findByUsername(principal.getName());
+        model.addAttribute("user", user);
+        return "settings/index";
+    }
+
+    @PostMapping("/delete-data")
+    public String deleteAllData(Principal principal) {
+        User user = userService.findByUsername(principal.getName());
+        userService.deleteAllUserData(user);
+        return "redirect:/login?deleted";
+    }
+}

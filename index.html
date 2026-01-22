@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FitFlow Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,100..1000&family=DotGothic16&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background-color: #0A0A0A;
+            color: #FAFAFA;
+        }
+
+        .font-led {
+            font-family: 'DotGothic16', sans-serif;
+            letter-spacing: 1px;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0A0A0A;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 3px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #F97316;
+        }
+
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out;
+        }
+    </style>
+    <script type="importmap">
+  {
+    "imports": {
+      "react": "https://esm.sh/react@19.0.0",
+      "react/": "https://esm.sh/react@19.0.0/",
+      "react-dom/client": "https://esm.sh/react-dom@19.0.0/client",
+      "recharts": "https://esm.sh/recharts@2.15.0?external=react",
+      "lucide-react": "https://esm.sh/lucide-react@0.460.0?external=react"
+    }
+  }
+  </script>
+</head>
+
+<body>
+    <div id="root"></div>
+    <script type="module">
+        import React, { useState, useEffect, useMemo } from 'react';
+        import { createRoot } from 'react-dom/client';
+        import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+        import { LayoutDashboard, Calendar, Settings, Dumbbell, List, Flame, Bell, TrendingUp, ChevronDown, ChevronLeft, ChevronRight, Footprints, Clock, Search, Plus, Cable, Activity, Box, Filter, X, User, Lock, HelpCircle, LogOut, Save, Trash2, CheckCircle2 } from 'lucide-react';
+
+        // === CONSTANTS ===
+        const STREAK_DAYS = [
+            { day: 'M', date: 3, isActive: true, isToday: false },
+            { day: 'T', date: 4, isActive: true, isToday: false },
+            { day: 'W', date: 5, isActive: true, isToday: false },
+            { day: 'T', date: 6, isActive: false, isToday: false },
+            { day: 'F', date: 7, isActive: true, isToday: true },
+            { day: 'S', date: 8, isActive: false, isToday: false },
+            { day: 'S', date: 9, isActive: false, isToday: false },
+        ];
+
+        const EXERCISE_LIBRARY = [
+            { id: '1', name: 'Bench Press', muscleGroup: 'Chest', equipment: 'Barbell' },
+            { id: '2', name: 'Incline Dumbbell Press', muscleGroup: 'Chest', equipment: 'Dumbbell' },
+            { id: '3', name: 'Cable Fly', muscleGroup: 'Chest', equipment: 'Cable' },
+            { id: '4', name: 'Squat', muscleGroup: 'Legs', equipment: 'Barbell' },
+            { id: '5', name: 'Leg Extension', muscleGroup: 'Legs', equipment: 'Machine' },
+            { id: '6', name: 'Deadlift', muscleGroup: 'Back', equipment: 'Barbell' },
+            { id: '7', name: 'Lat Pulldown', muscleGroup: 'Back', equipment: 'Cable' },
+            { id: '8', name: 'Pull Up', muscleGroup: 'Back', equipment: 'Bodyweight' },
+            { id: '9', name: 'Overhead Press', muscleGroup: 'Shoulders', equipment: 'Barbell' },
+            { id: '10', name: 'Lateral Raise', muscleGroup: 'Shoulders', equipment: 'Dumbbell' },
+            { id: '11', name: 'Bicep Curl', muscleGroup: 'Arms', equipment: 'Dumbbell' },
+            { id: '12', name: 'Tricep Pushdown', muscleGroup: 'Arms', equipment: 'Cable' },
+        ];
+
+        let MOCK_WORKOUTS = {
+            '2024-03-01': {
+                date: '2024-03-01',
+                exercises: [{ id: '1', name: 'Bench Press', muscleGroup: 'Chest', sets: [{ reps: 10, weight: 50, type: 'working' }, { reps: 8, weight: 55, type: 'working' }] }],
+                summary: { calories: 800, steps: 4000, activeTimeMinutes: 30 },
+            },
+            '2024-03-03': {
+                date: '2024-03-03',
+                exercises: [{ id: '1', name: 'Bench Press', muscleGroup: 'Chest', sets: [{ reps: 10, weight: 55, type: 'working' }, { reps: 8, weight: 60, type: 'working' }] }],
+                summary: { calories: 800, steps: 4000, activeTimeMinutes: 30 },
+            },
+            '2024-03-07': {
+                date: '2024-03-07',
+                exercises: [
+                    { id: '1', name: 'Bench Press', muscleGroup: 'Chest', sets: [{ reps: 12, weight: 60, type: 'working' }, { reps: 10, weight: 65, type: 'working' }, { reps: 8, weight: 70, type: 'working' }] },
+                    { id: '2', name: 'Incline Dumbbell Press', muscleGroup: 'Chest', sets: [{ reps: 12, weight: 24, type: 'working' }, { reps: 12, weight: 24, type: 'working' }] },
+                    { id: '3', name: 'Tricep Pushdown', muscleGroup: 'Arms', sets: [{ reps: 15, weight: 20, type: 'working' }, { reps: 15, weight: 25, type: 'working' }] },
+                ],
+                summary: { calories: 1820, steps: 9800, activeTimeMinutes: 45 },
+            },
+            '2024-03-05': {
+                date: '2024-03-05',
+                exercises: [{ id: '4', name: 'Squat', muscleGroup: 'Legs', sets: [{ reps: 5, weight: 100, type: 'working' }, { reps: 5, weight: 100, type: 'working' }, { reps: 5, weight: 100, type: 'working' }] }],
+                summary: { calories: 1500, steps: 8000, activeTimeMinutes: 60 },
+            },
+        };
+
+        // === LedText Component ===
+        const LedText = ({ children, className = '', size = 'md' }) => {
+            const sizeClasses = { sm: 'text-sm', md: 'text-base', lg: 'text-lg', xl: 'text-xl', '2xl': 'text-2xl', '4xl': 'text-4xl tracking-widest' };
+            return React.createElement('span', { className: `font-led ${sizeClasses[size]} ${className}` }, children);
+        };
+
+        // === ProgressTracker Component ===
+        const ProgressTracker = () => {
+            const [selectedMuscle, setSelectedMuscle] = useState('Chest');
+            const [selectedExercise, setSelectedExercise] = useState('Bench Press');
+            const muscleGroups = ['Chest', 'Back', 'Legs', 'Shoulders', 'Arms'];
+
+            const chartData = useMemo(() => {
+                const data = [];
+                Object.values(MOCK_WORKOUTS).forEach(workout => {
+                    workout.exercises.forEach(ex => {
+                        if (ex.name === selectedExercise) {
+                            const maxWeight = ex.sets.filter(s => s.type === 'working').reduce((max, s) => Math.max(max, s.weight), 0);
+                            if (maxWeight > 0) {
+                                const dateObj = new Date(workout.date);
+                                const dateStr = `${dateObj.getDate()}/${dateObj.getMonth() + 1}`;
+                                data.push({ date: dateStr, weight: maxWeight });
+                            }
+                        }
+                    });
+                });
+                return data.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+            }, [selectedExercise]);
+
+            const getExerciseOptions = () => {
+                const options = { Chest: ['Bench Press', 'Incline Dumbbell Press'], Legs: ['Squat', 'Leg Extension'], Back: ['Deadlift', 'Lat Pulldown'], Arms: ['Tricep Pushdown', 'Bicep Curl'], Shoulders: ['Overhead Press'] };
+                return options[selectedMuscle] || [];
+            };
+
+            return React.createElement('div', { className: 'bg-[#0A0A0A] border border-[#222] rounded-3xl p-6' },
+                React.createElement('div', { className: 'flex items-center gap-2 mb-6' },
+                    React.createElement(TrendingUp, { className: 'w-5 h-5 text-[#F97316]' }),
+                    React.createElement('h3', { className: 'text-lg text-white' }, 'Progress Tracker')
+                ),
+                React.createElement('div', { className: 'flex flex-wrap gap-2 mb-6' },
+                    muscleGroups.map(group => React.createElement('button', {
+                        key: group, onClick: () => { setSelectedMuscle(group); setSelectedExercise(getExerciseOptions()[0] || ''); },
+                        className: `px-3 py-2 rounded-full text-xs font-medium transition-colors flex-grow text-center ${selectedMuscle === group ? 'bg-[#F97316] text-black' : 'bg-[#1A1A1A] text-gray-400 border border-[#333]'}`
+                    }, group))
+                ),
+                React.createElement('div', { className: 'mb-6' },
+                    React.createElement('div', { className: 'relative' },
+                        React.createElement('select', {
+                            value: selectedExercise, onChange: (e) => setSelectedExercise(e.target.value),
+                            className: 'w-full bg-[#111] border border-[#222] text-white px-4 py-3 rounded-xl appearance-none focus:border-[#F97316] outline-none text-sm'
+                        }, getExerciseOptions().map(ex => React.createElement('option', { key: ex }, ex))),
+                        React.createElement(ChevronDown, { className: 'absolute right-4 top-3.5 w-4 h-4 text-gray-500 pointer-events-none' })
+                    )
+                ),
+                React.createElement('div', { className: 'h-48 w-full bg-[#111] rounded-2xl p-2 border border-[#222]' },
+                    chartData.length > 0
+                        ? React.createElement(ResponsiveContainer, { width: '100%', height: '100%' },
+                            React.createElement(AreaChart, { data: chartData, margin: { top: 10, right: 10, left: -20, bottom: 0 } },
+                                React.createElement('defs', null,
+                                    React.createElement('linearGradient', { id: 'colorWeight', x1: '0', y1: '0', x2: '0', y2: '1' },
+                                        React.createElement('stop', { offset: '5%', stopColor: '#F97316', stopOpacity: 0.3 }),
+                                        React.createElement('stop', { offset: '95%', stopColor: '#F97316', stopOpacity: 0 })
+                                    )
+                                ),
+                                React.createElement(CartesianGrid, { strokeDasharray: '3 3', stroke: '#222', vertical: false }),
+                                React.createElement(XAxis, { dataKey: 'date', axisLine: false, tickLine: false, tick: { fill: '#666', fontSize: 10 }, dy: 10 }),
+                                React.createElement(YAxis, { axisLine: false, tickLine: false, tick: { fill: '#666', fontSize: 10 }, domain: ['dataMin - 5', 'dataMax + 5'] }),
+                                React.createElement(Tooltip, { contentStyle: { backgroundColor: '#1A1A1A', border: '1px solid #333', borderRadius: '8px' }, itemStyle: { color: '#F97316' }, labelStyle: { color: '#999', marginBottom: '4px' } }),
+                                React.createElement(Area, { type: 'monotoneX', dataKey: 'weight', stroke: '#F97316', strokeWidth: 3, fillOpacity: 1, fill: 'url(#colorWeight)' })
+                            )
+                        )
+                        : React.createElement('div', { className: 'h-full flex flex-col items-center justify-center text-gray-500 text-xs' },
+                            React.createElement('p', null, 'No data available for this exercise')
+                        )
+                )
+            );
+        };
+
+        // === StatsTab Component ===
+        const StatsTab = () => {
+            return React.createElement('div', { className: 'h-full overflow-y-auto scrollbar-hide p-4 pb-52 flex flex-col gap-6' },
+                React.createElement('div', { className: 'flex items-center justify-between px-2' },
+                    React.createElement('div', { className: 'flex items-center gap-3' },
+                        React.createElement('div', { className: 'w-12 h-12 rounded-full overflow-hidden border-2 border-[#333]' },
+                            React.createElement('img', { src: 'https://picsum.photos/100/100', alt: 'Profile', className: 'w-full h-full object-cover' })
+                        ),
+                        React.createElement('div', null,
+                            React.createElement('p', { className: 'text-gray-400 text-xs' }, 'Good Morning.'),
+                            React.createElement('h2', { className: 'text-xl font-bold text-white' }, 'Mike Ryan')
+                        )
+                    ),
+                    React.createElement('div', { className: 'relative p-2 bg-[#1A1A1A] rounded-full' },
+                        React.createElement(Bell, { className: 'w-5 h-5 text-gray-300' }),
+                        React.createElement('span', { className: 'absolute top-2 right-2.5 w-2 h-2 bg-red-500 rounded-full border border-[#1A1A1A]' })
+                    )
+                ),
+                React.createElement('div', { className: 'bg-[#111] p-5 rounded-3xl border border-[#222]' },
+                    React.createElement('div', { className: 'flex justify-between items-center mb-4' },
+                        React.createElement('h3', { className: 'text-lg font-medium' }, 'Your Streak'),
+                        React.createElement('span', { className: 'text-[#F97316] text-sm cursor-pointer' }, 'View Calendar')
+                    ),
+                    React.createElement('div', { className: 'flex items-center justify-between gap-2' },
+                        React.createElement('div', { className: 'flex flex-col items-center justify-center w-14 h-14 rounded-full bg-[#F97316] text-black' },
+                            React.createElement(Flame, { className: 'w-5 h-5 fill-black' }),
+                            React.createElement('span', { className: 'text-xs font-bold -mt-0.5' }, '3'),
+                            React.createElement('span', { className: 'text-[10px] leading-none' }, 'Weeks')
+                        ),
+                        ...STREAK_DAYS.map((day, idx) => React.createElement('div', { key: idx, className: 'flex flex-col items-center gap-2' },
+                            React.createElement('span', { className: 'text-xs text-gray-500' }, day.day),
+                            React.createElement('div', { className: `w-9 h-9 flex items-center justify-center rounded-full text-sm font-medium ${day.isActive ? 'bg-[#F97316] text-black' : 'bg-[#1A1A1A] text-gray-400 border border-[#333]'} ${day.isToday ? 'ring-2 ring-white ring-offset-2 ring-offset-black' : ''}` }, day.date)
+                        ))
+                    )
+                ),
+                React.createElement(ProgressTracker)
+            );
+        };
+
+        // === CalendarTab Component ===
+        const CalendarTab = () => {
+            const [currentDate, setCurrentDate] = useState(new Date(2024, 2, 7));
+            const [selectedDateStr, setSelectedDateStr] = useState('2024-03-07');
+
+            const daysInMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0).getDate();
+            const firstDayOfMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1).getDay();
+            const startingDayIndex = firstDayOfMonth === 0 ? 6 : firstDayOfMonth - 1;
+
+            const handleDateClick = (day) => {
+                const year = currentDate.getFullYear();
+                const month = String(currentDate.getMonth() + 1).padStart(2, '0');
+                const dayStr = String(day).padStart(2, '0');
+                setSelectedDateStr(`${year}-${month}-${dayStr}`);
+            };
+
+            const selectedWorkout = MOCK_WORKOUTS[selectedDateStr];
+
+            return React.createElement('div', { className: 'h-full overflow-y-auto scrollbar-hide p-4 pb-32 flex flex-col gap-6' },
+                React.createElement('div', { className: 'flex justify-between items-center px-2' },
+                    React.createElement('h2', { className: 'text-2xl font-bold text-white' }, 'Calendar'),
+                    React.createElement('div', { className: 'flex items-center gap-4' },
+                        React.createElement('button', { onClick: () => setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() - 1, 1)), className: 'p-2 hover:bg-[#222] rounded-full transition-colors' }, React.createElement(ChevronLeft, { className: 'w-5 h-5 text-gray-400' })),
+                        React.createElement('span', { className: 'text-lg font-medium text-white w-32 text-center' }, currentDate.toLocaleString('default', { month: 'long', year: 'numeric' })),
+                        React.createElement('button', { onClick: () => setCurrentDate(new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1)), className: 'p-2 hover:bg-[#222] rounded-full transition-colors' }, React.createElement(ChevronRight, { className: 'w-5 h-5 text-gray-400' }))
+                    )
+                ),
+                React.createElement('div', { className: 'bg-[#111] border border-[#222] rounded-3xl p-4' },
+                    React.createElement('div', { className: 'grid grid-cols-7 mb-4' },
+                        ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => React.createElement('div', { key: d, className: 'text-center text-xs text-gray-500 font-medium py-2' }, d))
+                    ),
+                    React.createElement('div', { className: 'grid grid-cols-7 gap-y-2' },
+                        Array.from({ length: startingDayIndex }).map((_, i) => React.createElement('div', { key: `empty-${i}`, className: 'h-10' })),
+                        Array.from({ length: daysInMonth }).map((_, i) => {
+                            const day = i + 1;
+                            const dateKey = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                            const hasWorkout = MOCK_WORKOUTS[dateKey];
+                            const isSelected = selectedDateStr === dateKey;
+                            return React.createElement('button', { key: day, onClick: () => handleDateClick(day), className: 'flex flex-col items-center justify-center h-10 relative' },
+                                React.createElement('span', { className: `w-8 h-8 flex items-center justify-center rounded-full text-sm font-medium transition-all ${isSelected ? 'bg-[#F97316] text-black font-bold' : 'text-gray-300 hover:bg-[#222]'}` }, day),
+                                hasWorkout && !isSelected && React.createElement('span', { className: 'absolute bottom-0.5 w-1 h-1 bg-[#F97316] rounded-full' })
+                            );
+                        })
+                    )
+                ),
+                selectedWorkout
+                    ? React.createElement('div', { className: 'animate-fade-in space-y-4' },
+                        React.createElement('h3', { className: 'text-xl font-bold text-white px-2' }, 'Workout Details'),
+                        React.createElement('div', { className: 'grid grid-cols-3 gap-3' },
+                            React.createElement('div', { className: 'bg-[#1A1A1A] p-3 rounded-2xl border border-[#222] flex flex-col items-center justify-center gap-1' },
+                                React.createElement(Flame, { className: 'w-4 h-4 text-[#F97316]' }),
+                                React.createElement(LedText, { size: 'lg', className: 'text-white' }, selectedWorkout.summary.calories),
+                                React.createElement('span', { className: 'text-[10px] text-gray-500 uppercase' }, 'Kcal')
+                            ),
+                            React.createElement('div', { className: 'bg-[#1A1A1A] p-3 rounded-2xl border border-[#222] flex flex-col items-center justify-center gap-1' },
+                                React.createElement(Footprints, { className: 'w-4 h-4 text-[#F97316]' }),
+                                React.createElement(LedText, { size: 'lg', className: 'text-white' }, selectedWorkout.summary.steps),
+                                React.createElement('span', { className: 'text-[10px] text-gray-500 uppercase' }, 'Steps')
+                            ),
+                            React.createElement('div', { className: 'bg-[#1A1A1A] p-3 rounded-2xl border border-[#222] flex flex-col items-center justify-center gap-1' },
+                                React.createElement(Clock, { className: 'w-4 h-4 text-[#F97316]' }),
+                                React.createElement(LedText, { size: 'lg', className: 'text-white' }, selectedWorkout.summary.activeTimeMinutes),
+                                React.createElement('span', { className: 'text-[10px] text-gray-500 uppercase' }, 'Mins')
+                            )
+                        ),
+                        React.createElement('div', { className: 'space-y-3' },
+                            selectedWorkout.exercises.map(exercise => React.createElement('div', { key: exercise.id, className: 'bg-[#0A0A0A] border border-[#222] p-4 rounded-2xl' },
+                                React.createElement('div', { className: 'flex items-center gap-3 mb-3' },
+                                    React.createElement('div', { className: 'p-2 bg-[#1A1A1A] rounded-lg' }, React.createElement(Dumbbell, { className: 'w-5 h-5 text-[#F97316]' })),
+                                    React.createElement('h4', { className: 'font-bold text-white text-base' }, exercise.name)
+                                ),
+                                React.createElement('div', { className: 'space-y-2' },
+                                    React.createElement('div', { className: 'grid grid-cols-4 text-xs text-gray-500 uppercase px-2 mb-1' },
+                                        React.createElement('span', null, 'Set'),
+                                        React.createElement('span', { className: 'text-center' }, 'Kg'),
+                                        React.createElement('span', { className: 'text-center' }, 'Reps'),
+                                        React.createElement('span', { className: 'text-right' }, 'Done')
+                                    ),
+                                    exercise.sets.map((set, idx) => React.createElement('div', { key: idx, className: 'grid grid-cols-4 items-center text-sm px-2 py-1.5 bg-[#111] rounded-lg' },
+                                        React.createElement('span', { className: 'text-gray-400 font-medium' }, `#${idx + 1}`),
+                                        React.createElement('span', { className: 'text-center text-white' }, set.weight),
+                                        React.createElement('span', { className: 'text-center text-white' }, set.reps),
+                                        React.createElement('div', { className: 'flex justify-end' },
+                                            React.createElement('div', { className: 'w-4 h-4 rounded-full border border-[#F97316] bg-[#F97316] flex items-center justify-center' },
+                                                React.createElement('span', { className: 'text-black text-[10px] font-bold' }, '✓')
+                                            )
+                                        )
+                                    ))
+                                )
+                            ))
+                        )
+                    )
+                    : React.createElement('div', { className: 'flex flex-col items-center justify-center py-12 text-gray-500' },
+                        React.createElement('div', { className: 'w-16 h-16 rounded-full bg-[#1A1A1A] flex items-center justify-center mb-4' },
+                            React.createElement(Dumbbell, { className: 'w-8 h-8 text-gray-600' })
+                        ),
+                        React.createElement('p', null, 'No workout recorded for this day.'),
+                        React.createElement('button', { className: 'mt-4 text-[#F97316] font-medium text-sm' }, 'Add Data +')
+                    )
+            );
+        };
+
+        // === SettingsTab Component ===
+        const SettingsTab = () => {
+            const sections = [
+                { title: 'Account', items: [{ icon: User, label: 'Profile Information' }, { icon: Bell, label: 'Notifications' }, { icon: Lock, label: 'Privacy & Security' }] },
+                { title: 'Support', items: [{ icon: HelpCircle, label: 'Help & Support' }] }
+            ];
+
+            return React.createElement('div', { className: 'h-full overflow-y-auto scrollbar-hide p-4 pb-32' },
+                React.createElement('h2', { className: 'text-2xl font-bold text-white px-2 mb-8' }, 'Settings'),
+                React.createElement('div', { className: 'space-y-6' },
+                    sections.map((section, idx) => React.createElement('div', { key: idx },
+                        React.createElement('h3', { className: 'text-sm font-medium text-gray-500 uppercase tracking-wider px-2 mb-3' }, section.title),
+                        React.createElement('div', { className: 'bg-[#111] border border-[#222] rounded-3xl overflow-hidden' },
+                            section.items.map((item, itemIdx) => React.createElement('button', {
+                                key: itemIdx,
+                                className: `w-full flex items-center justify-between p-4 hover:bg-[#1A1A1A] transition-colors ${itemIdx !== section.items.length - 1 ? 'border-b border-[#222]' : ''}`
+                            },
+                                React.createElement('div', { className: 'flex items-center gap-3' },
+                                    React.createElement(item.icon, { className: 'w-5 h-5 text-gray-400' }),
+                                    React.createElement('span', { className: 'text-white font-medium' }, item.label)
+                                ),
+                                React.createElement(ChevronRight, { className: 'w-5 h-5 text-gray-600' })
+                            ))
+                        )
+                    )),
+                    React.createElement('button', { className: 'w-full flex items-center justify-center gap-2 p-4 mt-8 text-red-500 font-medium hover:bg-[#1A1A1A] rounded-3xl transition-colors' },
+                        React.createElement(LogOut, { className: 'w-5 h-5' }),
+                        'Log Out'
+                    ),
+                    React.createElement('p', { className: 'text-center text-xs text-gray-600 mt-8' }, 'FitFlow v1.0.0')
+                )
+            );
+        };
+
+        // === ExercisesTab Component ===
+        const ExercisesTab = () => {
+            const [exercises, setExercises] = useState(EXERCISE_LIBRARY);
+            const [activeMuscle, setActiveMuscle] = useState('All');
+            const [activeEquipment, setActiveEquipment] = useState('All');
+            const [searchQuery, setSearchQuery] = useState('');
+
+            const muscleGroups = ['All', 'Chest', 'Back', 'Legs', 'Shoulders', 'Arms', 'Abs', 'Cardio'];
+            const equipmentTypes = ['All', 'Barbell', 'Dumbbell', 'Machine', 'Cable', 'Bodyweight'];
+
+            const filteredExercises = exercises.filter(ex => {
+                const matchesMuscle = activeMuscle === 'All' || ex.muscleGroup === activeMuscle;
+                const matchesEquipment = activeEquipment === 'All' || ex.equipment === activeEquipment;
+                const matchesSearch = ex.name.toLowerCase().includes(searchQuery.toLowerCase());
+                return matchesMuscle && matchesEquipment && matchesSearch;
+            });
+
+            return React.createElement('div', { className: 'flex flex-col h-full p-4 pb-32' },
+                React.createElement('div', { className: 'flex justify-between items-center px-2 mb-6 flex-shrink-0' },
+                    React.createElement('h2', { className: 'text-2xl font-bold text-white' }, 'Exercises'),
+                    React.createElement('button', { className: 'bg-[#F97316] text-black p-2 rounded-full hover:bg-[#e06612] transition-colors' },
+                        React.createElement(Plus, { className: 'w-6 h-6' })
+                    )
+                ),
+                React.createElement('div', { className: 'bg-[#111] border border-[#222] rounded-2xl p-3 flex items-center gap-3 mb-6 mx-1 flex-shrink-0' },
+                    React.createElement(Search, { className: 'w-5 h-5 text-gray-500' }),
+                    React.createElement('input', { type: 'text', placeholder: 'Search exercises...', value: searchQuery, onChange: (e) => setSearchQuery(e.target.value), className: 'bg-transparent text-white w-full outline-none text-sm placeholder-gray-600' })
+                ),
+                React.createElement('div', { className: 'flex gap-3 mb-6 px-1 flex-shrink-0' },
+                    React.createElement('select', { value: activeMuscle, onChange: (e) => setActiveMuscle(e.target.value), className: 'flex-1 bg-[#111] border border-[#222] rounded-xl px-4 py-3 text-white text-sm' },
+                        muscleGroups.map(g => React.createElement('option', { key: g, value: g }, g))
+                    ),
+                    React.createElement('select', { value: activeEquipment, onChange: (e) => setActiveEquipment(e.target.value), className: 'flex-1 bg-[#111] border border-[#222] rounded-xl px-4 py-3 text-white text-sm' },
+                        equipmentTypes.map(e => React.createElement('option', { key: e, value: e }, e))
+                    )
+                ),
+                React.createElement('div', { className: 'flex-1 space-y-3 overflow-y-auto scrollbar-hide' },
+                    filteredExercises.length > 0
+                        ? filteredExercises.map(ex => React.createElement('div', { key: ex.id, className: 'bg-[#111] border border-[#222] rounded-2xl p-4 flex items-center justify-between hover:border-[#333] transition-colors group' },
+                            React.createElement('div', { className: 'flex items-center gap-4' },
+                                React.createElement('div', { className: 'w-10 h-10 rounded-xl bg-[#1A1A1A] flex items-center justify-center text-[#F97316] group-hover:bg-[#F97316] group-hover:text-black transition-colors' },
+                                    React.createElement(Dumbbell, { className: 'w-5 h-5' })
+                                ),
+                                React.createElement('div', null,
+                                    React.createElement('h3', { className: 'font-bold text-white text-sm' }, ex.name),
+                                    React.createElement('div', { className: 'flex items-center gap-2 mt-1' },
+                                        React.createElement('span', { className: 'text-[10px] text-gray-400 uppercase tracking-wide' }, ex.muscleGroup),
+                                        React.createElement('span', { className: 'text-[10px] text-gray-600' }, '•'),
+                                        React.createElement('span', { className: 'text-[10px] text-gray-400' }, ex.equipment)
+                                    )
+                                )
+                            )
+                        ))
+                        : React.createElement('div', { className: 'flex flex-col items-center justify-center py-10 text-gray-500' },
+                            React.createElement(Dumbbell, { className: 'w-10 h-10 mb-3 opacity-20' }),
+                            React.createElement('p', { className: 'text-sm' }, 'No exercises found.')
+                        )
+                )
+            );
+        };
+
+        // === Main App ===
+        const App = () => {
+            const [activeTab, setActiveTab] = useState('stats');
+
+            const renderContent = () => {
+                switch (activeTab) {
+                    case 'stats': return React.createElement(StatsTab);
+                    case 'calendar': return React.createElement(CalendarTab);
+                    case 'exercises': return React.createElement(ExercisesTab);
+                    case 'settings': return React.createElement(SettingsTab);
+                    default: return React.createElement(StatsTab);
+                }
+            };
+
+            return React.createElement('div', { className: 'h-[100dvh] bg-[#0A0A0A] text-[#FAFAFA] font-sans selection:bg-[#F97316] selection:text-white overflow-hidden' },
+                React.createElement('div', { className: 'max-w-md mx-auto h-full flex flex-col relative bg-[#0A0A0A] shadow-2xl overflow-hidden' },
+                    React.createElement('main', { className: 'flex-1 h-full w-full overflow-hidden relative' }, renderContent()),
+                    activeTab === 'stats' && React.createElement('div', { className: 'absolute bottom-32 left-4 right-4 z-40 pointer-events-none' },
+                        React.createElement('button', { className: 'w-full bg-[#F97316] hover:bg-[#e06612] text-white font-medium py-4 rounded-full flex items-center justify-center gap-2 transition-colors shadow-lg shadow-orange-900/40 pointer-events-auto' },
+                            'Start Workout ', React.createElement(Dumbbell, { className: 'w-5 h-5' })
+                        )
+                    ),
+                    React.createElement('div', { className: 'absolute bottom-6 left-4 right-4 z-50' },
+                        React.createElement('div', { className: 'bg-[#111] backdrop-blur-md bg-opacity-90 border border-[#222] rounded-3xl shadow-lg p-2 flex justify-between items-center px-4' },
+                            [{ tab: 'stats', icon: LayoutDashboard, label: 'Stats' }, { tab: 'calendar', icon: Calendar, label: 'Calendar' }, { tab: 'exercises', icon: List, label: 'Exercises' }, { tab: 'settings', icon: Settings, label: 'Settings' }].map(({ tab, icon: Icon, label }) =>
+                                React.createElement('button', { key: tab, onClick: () => setActiveTab(tab), className: `flex flex-col items-center gap-1 p-2 transition-colors ${activeTab === tab ? 'text-[#F97316]' : 'text-gray-500 hover:text-gray-300'}` },
+                                    React.createElement(Icon, { className: 'w-6 h-6' }),
+                                    React.createElement('span', { className: 'text-[10px] font-medium' }, label)
+                                )
+                            )
+                        )
+                    )
+                )
+            );
+        };
+
+        createRoot(document.getElementById('root')).render(React.createElement(React.StrictMode, null, React.createElement(App)));
+    </script>
+</body>
+
+</html>
