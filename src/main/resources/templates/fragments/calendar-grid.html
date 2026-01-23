@@ -1,0 +1,45 @@
+<div th:fragment="calendarGrid" class="bg-[#111] border border-[#222] rounded-3xl p-4"
+    xmlns:th="http://www.thymeleaf.org">
+
+    <div class="grid grid-cols-7 mb-4">
+        <div class="text-center text-xs text-gray-500 font-medium py-2">Пн</div>
+        <div class="text-center text-xs text-gray-500 font-medium py-2">Вт</div>
+        <div class="text-center text-xs text-gray-500 font-medium py-2">Ср</div>
+        <div class="text-center text-xs text-gray-500 font-medium py-2">Чт</div>
+        <div class="text-center text-xs text-gray-500 font-medium py-2">Пт</div>
+        <div class="text-center text-xs text-gray-500 font-medium py-2">Сб</div>
+        <div class="text-center text-xs text-gray-500 font-medium py-2">Вс</div>
+    </div>
+
+    <div class="grid grid-cols-7 gap-y-2">
+        <th:block th:with="firstDay=${yearMonth.atDay(1).dayOfWeek.value}">
+            <th:block th:each="i : ${#numbers.sequence(1, firstDay - 1)}">
+                <div class="h-10"></div>
+            </th:block>
+        </th:block>
+
+        <th:block th:each="day : ${#numbers.sequence(1, yearMonth.lengthOfMonth())}">
+            <th:block th:with="
+                currentDate=${yearMonth.atDay(day)},
+                workoutId=${workouts.get(currentDate)},
+                hasWorkout=${workoutId != null},
+                isToday=${currentDate.equals(T(java.time.LocalDate).now())}
+            ">
+                <button th:if="${hasWorkout}" th:hx-get="@{/calendar/workout/{id}(id=${workoutId})}"
+                    hx-target="#workout-details" hx-swap="innerHTML"
+                    class="flex flex-col items-center justify-center h-10 relative group">
+                    <span th:text="${day}"
+                        th:class="|w-8 h-8 flex items-center justify-center rounded-full text-sm font-medium transition-all ${isToday ? 'ring-2 ring-[#F97316] ring-offset-2 ring-offset-[#111]' : ''} text-gray-300 hover:bg-[#F97316] hover:text-black group-hover:bg-[#F97316] group-hover:text-black|">
+                    </span>
+                    <span class="absolute bottom-0.5 w-1.5 h-1.5 bg-[#F97316] rounded-full"></span>
+                </button>
+
+                <div th:unless="${hasWorkout}" class="flex flex-col items-center justify-center h-10">
+                    <span th:text="${day}"
+                        th:class="|w-8 h-8 flex items-center justify-center rounded-full text-sm font-medium ${isToday ? 'bg-[#222] text-white ring-2 ring-[#F97316] ring-offset-2 ring-offset-[#111]' : 'text-gray-500'}|">
+                    </span>
+                </div>
+            </th:block>
+        </th:block>
+    </div>
+</div>

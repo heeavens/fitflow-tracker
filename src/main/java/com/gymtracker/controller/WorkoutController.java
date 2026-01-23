@@ -1,10 +1,12 @@
 package com.gymtracker.controller;
 
+import com.gymtracker.model.dto.ExerciseDto;
 import com.gymtracker.model.dto.WorkoutDetailDto;
 import com.gymtracker.model.dto.WorkoutSetDto;
 import com.gymtracker.model.entity.User;
 import com.gymtracker.model.entity.Workout;
 import com.gymtracker.model.entity.WorkoutSet;
+import com.gymtracker.service.ExerciseService;
 import com.gymtracker.service.UserService;
 import com.gymtracker.service.WorkoutService;
 import jakarta.validation.Valid;
@@ -24,10 +26,12 @@ public class WorkoutController {
 
     private final WorkoutService workoutService;
     private final UserService userService;
+    private final ExerciseService exerciseService;
 
-    public WorkoutController(WorkoutService workoutService, UserService userService) {
+    public WorkoutController(WorkoutService workoutService, UserService userService, ExerciseService exerciseService) {
         this.workoutService = workoutService;
         this.userService = userService;
+        this.exerciseService = exerciseService;
     }
 
     @PostMapping("/start")
@@ -37,6 +41,7 @@ public class WorkoutController {
             Workout workout = workoutService.startWorkout(user);
             model.addAttribute("workout", workout);
             model.addAttribute("sets", List.of());
+            model.addAttribute("exercises", exerciseService.getAllExercises(user));
             return "fragments/workout-modal :: workoutContent";
         } catch (IllegalStateException e) {
             model.addAttribute("error", e.getMessage());
@@ -51,8 +56,13 @@ public class WorkoutController {
             workoutService.finishWorkout(user, id);
             return "fragments/workout-finished :: content";
         } catch (IllegalStateException e) {
+            Workout workout = workoutService.getWorkoutById(id);
+            List<WorkoutSet> sets = workoutService.getWorkoutSets(workout);
+            model.addAttribute("workout", workout);
+            model.addAttribute("sets", sets);
+            model.addAttribute("exercises", exerciseService.getAllExercises(user));
             model.addAttribute("error", e.getMessage());
-            return "fragments/error :: message";
+            return "fragments/workout-modal :: workoutContent";
         }
     }
 
@@ -98,6 +108,7 @@ public class WorkoutController {
             model.addAttribute("workout", workout);
             model.addAttribute("sets", sets);
             model.addAttribute("hasActiveWorkout", true);
+            model.addAttribute("exercises", exerciseService.getAllExercises(user));
         } else {
             model.addAttribute("hasActiveWorkout", false);
         }

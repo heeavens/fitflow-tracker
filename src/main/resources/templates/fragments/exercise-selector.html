@@ -1,0 +1,211 @@
+<th:block th:fragment="selector" xmlns:th="http://www.thymeleaf.org">
+    <div class="flex flex-col h-full bg-[#0A0A0A]" x-data="exerciseSelector">
+        <!-- Header -->
+        <div class="p-4 border-b border-[#222]">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-bold text-white">Выбор упражнения</h3>
+                <button @click="showExerciseSelector = false"
+                    class="p-2 hover:bg-[#222] rounded-full transition-colors text-gray-400">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Search -->
+            <div class="relative mb-4">
+                <svg class="absolute left-3 top-3.5 w-5 h-5 text-gray-500" fill="none" stroke="currentColor"
+                    viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <input type="text" x-model="searchQuery" @input="filterExercises()" placeholder="Поиск..."
+                    class="w-full bg-[#1A1A1A] border border-[#333] text-white pl-10 pr-4 py-3 rounded-xl focus:border-[#F97316] outline-none transition-colors">
+            </div>
+
+            <!-- Filter Buttons -->
+            <div class="flex gap-2">
+                <button @click="showMuscleModal = true" type="button"
+                    class="flex-1 bg-[#1A1A1A] border border-[#333] text-white px-3 py-2 rounded-lg text-sm hover:border-[#F97316] transition-colors text-left flex items-center justify-between">
+                    <span x-text="selectedMuscle ? getMuscleLabel(selectedMuscle) : 'Все мышцы'"
+                        :class="selectedMuscle ? 'text-white' : 'text-gray-400'">Все мышцы</span>
+                    <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </button>
+                <button @click="showEquipmentModal = true" type="button"
+                    class="flex-1 bg-[#1A1A1A] border border-[#333] text-white px-3 py-2 rounded-lg text-sm hover:border-[#F97316] transition-colors text-left flex items-center justify-between">
+                    <span x-text="selectedEquipment ? getEquipmentLabel(selectedEquipment) : 'Всё оборудование'"
+                        :class="selectedEquipment ? 'text-white' : 'text-gray-400'">Всё оборудование</span>
+                    <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- List -->
+        <div id="selector-list-container" class="flex-1 overflow-y-auto p-4 space-y-3">
+            <th:block th:if="${exercises != null and !exercises.isEmpty()}">
+                <div th:each="ex : ${exercises}" th:data-id="${ex.id}" th:data-name="${ex.name}"
+                    th:data-muscle="${ex.muscleGroup}" th:data-equipment="${ex.equipment}"
+                    class="exercise-item bg-[#111] border border-[#222] rounded-xl p-3 flex items-center justify-between hover:border-[#F97316] hover:bg-[#1A1A1A] transition-all cursor-pointer group"
+                    @click="selectExercise({id: $el.dataset.id, name: $el.dataset.name})">
+                    <div class="flex items-center gap-3">
+                        <div
+                            class="w-10 h-10 rounded-lg bg-[#222] flex items-center justify-center text-[#F97316] group-hover:scale-110 transition-transform">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M13 10V3L4 14h7v7l9-11h-7z" />
+                            </svg>
+                        </div>
+                        <div>
+                            <h4 class="font-medium text-white text-sm" th:text="${ex.name}">Упражнение</h4>
+                            <div class="flex items-center gap-2 mt-0.5">
+                                <span class="text-[10px] text-gray-400 uppercase tracking-wider"
+                                    th:text="${ex.muscleGroup}">ГРУППА</span>
+                                <span class="text-[10px] text-gray-600">•</span>
+                                <span class="text-[10px] text-gray-500" th:text="${ex.equipment}">Оборудование</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-[#F97316] opacity-0 group-hover:opacity-100 transition-opacity">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                        </svg>
+                    </div>
+                </div>
+            </th:block>
+
+            <div id="no-results" style="display: none;"
+                class="flex flex-col items-center justify-center py-10 text-gray-500">
+                <p class="text-sm">Ничего не найдено</p>
+            </div>
+
+            <div th:if="${exercises == null or exercises.isEmpty()}"
+                class="flex flex-col items-center justify-center py-10 text-gray-500">
+                <p class="text-sm">Нет упражнений</p>
+            </div>
+        </div>
+
+        <!-- Muscle Group Modal -->
+        <div x-show="showMuscleModal" x-cloak @click.self="showMuscleModal = false"
+            class="fixed inset-0 z-[200] bg-black/80 backdrop-blur-sm flex justify-center items-end sm:items-center">
+            <div class="w-full sm:max-w-md bg-[#0A0A0A] rounded-t-3xl sm:rounded-3xl overflow-hidden border border-[#222] shadow-2xl"
+                @click.away="showMuscleModal = false">
+                <div class="p-4 border-b border-[#222]">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-bold text-white">Группа мышц</h3>
+                        <button @click="showMuscleModal = false"
+                            class="p-2 hover:bg-[#222] rounded-full transition-colors text-gray-400">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="p-4 space-y-2 max-h-[60vh] overflow-y-auto">
+                    <button @click="selectedMuscle = ''; filterExercises(); showMuscleModal = false"
+                        :class="!selectedMuscle ? 'bg-[#F97316] text-white' : 'bg-[#111] text-gray-300 hover:bg-[#1A1A1A]'"
+                        class="w-full px-4 py-3 rounded-xl text-left font-medium transition-colors border border-[#222]">
+                        Все мышцы
+                    </button>
+                    <button @click="selectedMuscle = 'CHEST'; filterExercises(); showMuscleModal = false"
+                        :class="selectedMuscle === 'CHEST' ? 'bg-[#F97316] text-white' : 'bg-[#111] text-gray-300 hover:bg-[#1A1A1A]'"
+                        class="w-full px-4 py-3 rounded-xl text-left font-medium transition-colors border border-[#222]">
+                        Грудь
+                    </button>
+                    <button @click="selectedMuscle = 'BACK'; filterExercises(); showMuscleModal = false"
+                        :class="selectedMuscle === 'BACK' ? 'bg-[#F97316] text-white' : 'bg-[#111] text-gray-300 hover:bg-[#1A1A1A]'"
+                        class="w-full px-4 py-3 rounded-xl text-left font-medium transition-colors border border-[#222]">
+                        Спина
+                    </button>
+                    <button @click="selectedMuscle = 'LEGS'; filterExercises(); showMuscleModal = false"
+                        :class="selectedMuscle === 'LEGS' ? 'bg-[#F97316] text-white' : 'bg-[#111] text-gray-300 hover:bg-[#1A1A1A]'"
+                        class="w-full px-4 py-3 rounded-xl text-left font-medium transition-colors border border-[#222]">
+                        Ноги
+                    </button>
+                    <button @click="selectedMuscle = 'SHOULDERS'; filterExercises(); showMuscleModal = false"
+                        :class="selectedMuscle === 'SHOULDERS' ? 'bg-[#F97316] text-white' : 'bg-[#111] text-gray-300 hover:bg-[#1A1A1A]'"
+                        class="w-full px-4 py-3 rounded-xl text-left font-medium transition-colors border border-[#222]">
+                        Плечи
+                    </button>
+                    <button @click="selectedMuscle = 'ARMS'; filterExercises(); showMuscleModal = false"
+                        :class="selectedMuscle === 'ARMS' ? 'bg-[#F97316] text-white' : 'bg-[#111] text-gray-300 hover:bg-[#1A1A1A]'"
+                        class="w-full px-4 py-3 rounded-xl text-left font-medium transition-colors border border-[#222]">
+                        Руки
+                    </button>
+                    <button @click="selectedMuscle = 'CORE'; filterExercises(); showMuscleModal = false"
+                        :class="selectedMuscle === 'CORE' ? 'bg-[#F97316] text-white' : 'bg-[#111] text-gray-300 hover:bg-[#1A1A1A]'"
+                        class="w-full px-4 py-3 rounded-xl text-left font-medium transition-colors border border-[#222]">
+                        Пресс
+                    </button>
+                    <button @click="selectedMuscle = 'CARDIO'; filterExercises(); showMuscleModal = false"
+                        :class="selectedMuscle === 'CARDIO' ? 'bg-[#F97316] text-white' : 'bg-[#111] text-gray-300 hover:bg-[#1A1A1A]'"
+                        class="w-full px-4 py-3 rounded-xl text-left font-medium transition-colors border border-[#222]">
+                        Кардио
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Equipment Modal -->
+        <div x-show="showEquipmentModal" x-cloak @click.self="showEquipmentModal = false"
+            class="fixed inset-0 z-[200] bg-black/80 backdrop-blur-sm flex justify-center items-end sm:items-center">
+            <div class="w-full sm:max-w-md bg-[#0A0A0A] rounded-t-3xl sm:rounded-3xl overflow-hidden border border-[#222] shadow-2xl"
+                @click.away="showEquipmentModal = false">
+                <div class="p-4 border-b border-[#222]">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-lg font-bold text-white">Оборудование</h3>
+                        <button @click="showEquipmentModal = false"
+                            class="p-2 hover:bg-[#222] rounded-full transition-colors text-gray-400">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="p-4 space-y-2 max-h-[60vh] overflow-y-auto">
+                    <button @click="selectedEquipment = ''; filterExercises(); showEquipmentModal = false"
+                        :class="!selectedEquipment ? 'bg-[#F97316] text-white' : 'bg-[#111] text-gray-300 hover:bg-[#1A1A1A]'"
+                        class="w-full px-4 py-3 rounded-xl text-left font-medium transition-colors border border-[#222]">
+                        Всё оборудование
+                    </button>
+                    <button @click="selectedEquipment = 'BARBELL'; filterExercises(); showEquipmentModal = false"
+                        :class="selectedEquipment === 'BARBELL' ? 'bg-[#F97316] text-white' : 'bg-[#111] text-gray-300 hover:bg-[#1A1A1A]'"
+                        class="w-full px-4 py-3 rounded-xl text-left font-medium transition-colors border border-[#222]">
+                        Штанга
+                    </button>
+                    <button @click="selectedEquipment = 'DUMBBELL'; filterExercises(); showEquipmentModal = false"
+                        :class="selectedEquipment === 'DUMBBELL' ? 'bg-[#F97316] text-white' : 'bg-[#111] text-gray-300 hover:bg-[#1A1A1A]'"
+                        class="w-full px-4 py-3 rounded-xl text-left font-medium transition-colors border border-[#222]">
+                        Гантели
+                    </button>
+                    <button @click="selectedEquipment = 'MACHINE'; filterExercises(); showEquipmentModal = false"
+                        :class="selectedEquipment === 'MACHINE' ? 'bg-[#F97316] text-white' : 'bg-[#111] text-gray-300 hover:bg-[#1A1A1A]'"
+                        class="w-full px-4 py-3 rounded-xl text-left font-medium transition-colors border border-[#222]">
+                        Тренажер
+                    </button>
+                    <button @click="selectedEquipment = 'BODYWEIGHT'; filterExercises(); showEquipmentModal = false"
+                        :class="selectedEquipment === 'BODYWEIGHT' ? 'bg-[#F97316] text-white' : 'bg-[#111] text-gray-300 hover:bg-[#1A1A1A]'"
+                        class="w-full px-4 py-3 rounded-xl text-left font-medium transition-colors border border-[#222]">
+                        Свой вес
+                    </button>
+                    <button @click="selectedEquipment = 'CABLE'; filterExercises(); showEquipmentModal = false"
+                        :class="selectedEquipment === 'CABLE' ? 'bg-[#F97316] text-white' : 'bg-[#111] text-gray-300 hover:bg-[#1A1A1A]'"
+                        class="w-full px-4 py-3 rounded-xl text-left font-medium transition-colors border border-[#222]">
+                        Блок
+                    </button>
+                    <button @click="selectedEquipment = 'OTHER'; filterExercises(); showEquipmentModal = false"
+                        :class="selectedEquipment === 'OTHER' ? 'bg-[#F97316] text-white' : 'bg-[#111] text-gray-300 hover:bg-[#1A1A1A]'"
+                        class="w-full px-4 py-3 rounded-xl text-left font-medium transition-colors border border-[#222]">
+                        Другое
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</th:block>

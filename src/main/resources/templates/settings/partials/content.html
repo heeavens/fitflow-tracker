@@ -1,0 +1,108 @@
+<div th:fragment="content" class="h-full overflow-y-auto scrollbar-hide p-4 pb-32 animate-fade-in"
+    x-data="{ showDeleteConfirm: false }" xmlns:th="http://www.thymeleaf.org">
+
+    <h2 class="text-2xl font-bold text-white px-2 mb-8">Настройки</h2>
+
+    <div class="space-y-6">
+        <div>
+            <h3 class="text-sm font-medium text-gray-500 uppercase tracking-wider px-2 mb-3">Аккаунт</h3>
+            <div class="bg-[#111] border border-[#222] rounded-3xl overflow-hidden">
+                <div class="flex items-center justify-between p-4 border-b border-[#222]">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                        <span class="text-white font-medium">Имя пользователя</span>
+                    </div>
+                    <span class="text-gray-400" th:text="${user.username}">username</span>
+                </div>
+
+                <div class="flex items-center justify-between p-4">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        <span class="text-white font-medium">Дата регистрации</span>
+                    </div>
+                    <span class="text-gray-400"
+                        th:text="${#temporals.format(user.createdAt, 'd MMMM yyyy', new java.util.Locale('ru'))}">1
+                        января 2024</span>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <h3 class="text-sm font-medium text-gray-500 uppercase tracking-wider px-2 mb-3">Поддержка</h3>
+            <div class="bg-[#111] border border-[#222] rounded-3xl overflow-hidden">
+                <button class="w-full flex items-center justify-between p-4 hover:bg-[#1A1A1A] transition-colors">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span class="text-white font-medium">Помощь и поддержка</span>
+                    </div>
+                    <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <form th:action="@{/logout}" method="post">
+            <button type="submit"
+                class="w-full flex items-center justify-center gap-2 p-4 mt-8 text-red-500 font-medium hover:bg-[#1A1A1A] rounded-3xl transition-colors border border-[#222]">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
+                Выйти из аккаунта
+            </button>
+        </form>
+
+        <button @click="showDeleteConfirm = true"
+            class="w-full flex items-center justify-center gap-2 p-4 text-red-600 font-medium hover:bg-red-500/10 rounded-3xl transition-colors border border-red-500/20">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+            </svg>
+            Удалить все данные
+        </button>
+
+        <p class="text-center text-xs text-gray-600 mt-8">
+            Gym Tracker v1.0.0
+        </p>
+    </div>
+
+    <div x-show="showDeleteConfirm" x-cloak class="fixed inset-0 z-[100] flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" @click="showDeleteConfirm = false"></div>
+        <div class="relative bg-[#111] border border-[#222] rounded-3xl p-6 w-full max-w-sm" @click.stop>
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 mx-auto mb-4 bg-red-500/10 rounded-full flex items-center justify-center">
+                    <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold text-white mb-2">Удалить все данные?</h3>
+                <p class="text-gray-400 text-sm">Это действие нельзя отменить. Все ваши тренировки и статистика будут
+                    удалены навсегда.</p>
+            </div>
+
+            <div class="flex gap-3">
+                <button type="button" @click="showDeleteConfirm = false"
+                    class="flex-1 bg-[#1A1A1A] hover:bg-[#222] text-white font-medium py-3 rounded-xl transition-colors border border-[#333]">
+                    Отмена
+                </button>
+                <form th:action="@{/settings/delete-data}" method="post" class="flex-1">
+                    <button type="submit"
+                        class="w-full bg-red-500 hover:bg-red-600 text-white font-medium py-3 rounded-xl transition-colors">
+                        Удалить
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
@@ -39,7 +40,8 @@ public class StatsController {
     }
 
     @GetMapping("/")
-    public String homePage(Principal principal, Model model) {
+    public String homePage(Principal principal, Model model,
+            @RequestHeader(value = "HX-Request", required = false) String hxRequest) {
         User user = userService.findByUsername(principal.getName());
 
         StreakDto streak = streakService.getStreak(user);
@@ -57,7 +59,11 @@ public class StatsController {
             model.addAttribute("activeSets", sets);
         }
         model.addAttribute("hasActiveWorkout", activeWorkout.isPresent());
+        model.addAttribute("activeTab", "stats");
 
+        if (hxRequest != null) {
+            return "stats/partials/content :: content";
+        }
         return "stats/index";
     }
 

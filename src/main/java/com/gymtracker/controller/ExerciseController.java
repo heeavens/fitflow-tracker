@@ -31,12 +31,18 @@ public class ExerciseController {
     }
 
     @GetMapping
-    public String exercisesPage(Principal principal, Model model) {
+    public String exercisesPage(Principal principal, Model model,
+            @RequestHeader(value = "HX-Request", required = false) String hxRequest) {
         User user = userService.findByUsername(principal.getName());
         List<ExerciseDto> exercises = exerciseService.getAllExercises(user);
         model.addAttribute("exercises", exercises);
         model.addAttribute("muscleGroups", MuscleGroup.values());
         model.addAttribute("equipments", Equipment.values());
+        model.addAttribute("activeTab", "exercises");
+
+        if (hxRequest != null) {
+            return "exercises/partials/content :: content";
+        }
         return "exercises/index";
     }
 
@@ -104,5 +110,36 @@ public class ExerciseController {
         List<ProgressPointDto> progress = exerciseService.getExerciseProgress(user, id);
         Double personalRecord = exerciseService.getPersonalRecord(user, id);
         return ResponseEntity.ok(Map.of("progress", progress, "personalRecord", personalRecord));
+    }
+
+    @GetMapping("/selector")
+    public String getExerciseSelector(Principal principal, Model model) {
+        try {
+            System.out.println("DEBUG: Entering getExerciseSelector");
+            User user = userService.findByUsername(principal.getName());
+
+            System.out.println("DEBUG: Calling getAllExercises");
+            List<ExerciseDto> exercises = exerciseService.getAllExercises(user);
+            System.out.println("DEBUG: Got " + (exercises != null ? exercises.size() : "null") + " exercises");
+
+            model.addAttribute("exercises", exercises);
+            return "fragments/exercise-selector :: selector";
+        } catch (Exception e) {
+            System.err.println("ERROR in getExerciseSelector: " + e.getMessage());
+            e.printStackTrace();
+            throw e;
+        }
+    }
+
+    @GetMapping("/selector/list")
+    public String getExerciseSelectorList(Principal principal,
+            @RequestParam(required = false) MuscleGroup muscleGroup,
+            @RequestParam(required = false) Equipment equipment,
+            @RequestParam(required = false) String search,
+            Model model) {
+        User user = userService.findByUsername(principal.getName());
+        List<ExerciseDto> exercises = exerciseService.filterExercises(user, muscleGroup, equipment, search);
+        model.addAttribute("exercises", exercises);
+        return "fragments/exercise-selector-list :: list";
     }
 }

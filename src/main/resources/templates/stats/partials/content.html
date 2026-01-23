@@ -1,0 +1,88 @@
+<div th:fragment="content" class="h-full overflow-y-auto scrollbar-hide p-4 pb-52 flex flex-col gap-6 animate-fade-in"
+    xmlns:th="http://www.thymeleaf.org">
+
+    <div class="flex items-center justify-between px-2">
+        <div class="flex items-center gap-3">
+            <div
+                class="w-12 h-12 rounded-full overflow-hidden border-2 border-[#333] bg-[#1A1A1A] flex items-center justify-center">
+                <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+            </div>
+            <div>
+                <p class="text-gray-400 text-xs">Добро пожаловать</p>
+                <h2 class="text-xl font-bold text-white" th:text="${#authentication.name}">User</h2>
+            </div>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/streak :: streakCard(streak=${streak})}"></div>
+
+    <div class="bg-[#0A0A0A] border border-[#222] rounded-3xl p-6" x-data="progressChart()">
+        <div class="flex items-center gap-2 mb-6">
+            <svg class="w-5 h-5 text-[#F97316]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+            </svg>
+            <h3 class="text-lg text-white">Прогресс</h3>
+        </div>
+
+        <div class="flex flex-wrap gap-2 mb-6">
+            <th:block th:each="mg : ${muscleGroups}">
+                <button th:text="${mg.name()}" th:attr="data-muscle=${mg.name()}" hx-get="/stats/exercises-by-muscle"
+                    th:hx-vals="|{'muscleGroup': '${mg.name()}'}|" hx-target="#exercise-select" hx-swap="innerHTML"
+                    @click="$event.target.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('bg-[#F97316]', 'text-black')); $event.target.classList.add('bg-[#F97316]', 'text-black')"
+                    class="px-3 py-2 rounded-full text-xs font-medium transition-colors flex-grow text-center bg-[#1A1A1A] text-gray-400 border border-[#333] hover:border-[#F97316]">
+                </button>
+            </th:block>
+        </div>
+
+        <div class="mb-6">
+            <div class="relative">
+                <select id="exercise-select" hx-get="/stats/progress" hx-trigger="change" hx-target="#progress-chart"
+                    hx-swap="innerHTML" hx-include="[name='muscleGroup']" name="exerciseId"
+                    class="w-full bg-[#111] border border-[#222] text-white px-4 py-3 rounded-xl appearance-none focus:border-[#F97316] outline-none text-sm">
+                    <option value="">Выберите упражнение</option>
+                    <th:block th:each="ex : ${exercises}">
+                        <option th:value="${ex.id}" th:text="${ex.name}"></option>
+                    </th:block>
+                </select>
+                <svg class="absolute right-4 top-3.5 w-4 h-4 text-gray-500 pointer-events-none" fill="none"
+                    stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+            </div>
+        </div>
+
+        <div id="progress-chart" class="h-48 w-full bg-[#111] rounded-2xl p-2 border border-[#222]">
+            <div class="h-full flex flex-col items-center justify-center text-gray-500 text-xs">
+                <svg class="w-8 h-8 mb-2 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+                <p>Выберите упражнение для просмотра прогресса</p>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${hasActiveWorkout}" class="fixed bottom-32 left-0 right-0 z-40 pointer-events-none">
+        <div class="max-w-md mx-auto px-8 pointer-events-auto">
+            <div class="bg-[#1A1A1A] border border-[#F97316] rounded-2xl p-4 shadow-xl shadow-orange-900/20">
+                <div class="flex items-center justify-between mb-3">
+                    <div class="flex items-center gap-2">
+                        <div class="w-2 h-2 bg-[#F97316] rounded-full animate-pulse"></div>
+                        <span class="text-white font-medium text-sm">Активная тренировка</span>
+                    </div>
+                    <span class="font-led text-lg text-[#F97316]" x-data="workoutTimer()"
+                        th:attr="data-start-time=${activeWorkout.startTime}" x-text="formattedTime">00:00</span>
+                </div>
+                <button id="continue-workout-button" hx-get="/workout/active" hx-target="#workout-modal-content"
+                    hx-swap="innerHTML"
+                    class="w-full bg-[#F97316] hover:bg-[#e06612] text-white font-medium py-2.5 text-sm rounded-xl transition-colors">
+                    Продолжить тренировку
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

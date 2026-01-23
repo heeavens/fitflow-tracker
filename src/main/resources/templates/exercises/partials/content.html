@@ -1,0 +1,118 @@
+<div th:fragment="content" class="flex flex-col h-full p-4 pb-32 animate-fade-in" x-data="{ showAddModal: false }"
+    xmlns:th="http://www.thymeleaf.org">
+
+    <div class="flex justify-between items-center px-2 mb-6 flex-shrink-0">
+        <h2 class="text-2xl font-bold text-white">Упражнения</h2>
+        <button @click="showAddModal = true"
+            class="bg-[#F97316] text-black p-2 rounded-full hover:bg-[#e06612] transition-colors">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+            </svg>
+        </button>
+    </div>
+
+    <div class="bg-[#111] border border-[#222] rounded-2xl p-3 flex items-center gap-3 mb-6 mx-1 flex-shrink-0"
+        x-data="exerciseSearch()">
+        <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input type="text" x-ref="searchInput" x-model="query" @input="search()" hx-get="/exercises/list"
+            hx-trigger="search" hx-target="#exercise-list" hx-swap="innerHTML"
+            hx-include="[name='muscleGroup'],[name='equipment']" name="search" placeholder="Поиск упражнений..."
+            class="bg-transparent text-white w-full outline-none text-sm placeholder-gray-600">
+    </div>
+
+    <div class="flex gap-3 mb-6 px-1 flex-shrink-0">
+        <div class="relative flex-1">
+            <select name="muscleGroup" hx-get="/exercises/list" hx-trigger="change" hx-target="#exercise-list"
+                hx-swap="innerHTML" hx-include="[name='equipment'],[name='search']"
+                class="w-full bg-[#111] border border-[#222] rounded-xl px-4 py-3 text-white text-sm appearance-none focus:border-[#F97316] outline-none">
+                <option value="">Все группы</option>
+                <th:block th:each="mg : ${muscleGroups}">
+                    <option th:value="${mg.name()}" th:text="${mg.name()}"></option>
+                </th:block>
+            </select>
+            <svg class="absolute right-3 top-3.5 w-4 h-4 text-gray-500 pointer-events-none" fill="none"
+                stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+        </div>
+
+        <div class="relative flex-1">
+            <select name="equipment" hx-get="/exercises/list" hx-trigger="change" hx-target="#exercise-list"
+                hx-swap="innerHTML" hx-include="[name='muscleGroup'],[name='search']"
+                class="w-full bg-[#111] border border-[#222] rounded-xl px-4 py-3 text-white text-sm appearance-none focus:border-[#F97316] outline-none">
+                <option value="">Всё оборудование</option>
+                <th:block th:each="eq : ${equipments}">
+                    <option th:value="${eq.name()}" th:text="${eq.name()}"></option>
+                </th:block>
+            </select>
+            <svg class="absolute right-3 top-3.5 w-4 h-4 text-gray-500 pointer-events-none" fill="none"
+                stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+        </div>
+    </div>
+
+    <div id="exercise-list" class="flex-1 space-y-3 overflow-y-auto scrollbar-hide">
+        <div th:replace="~{fragments/exercise-list :: exerciseList(exercises=${exercises})}"></div>
+    </div>
+
+    <div x-show="showAddModal" x-cloak class="fixed inset-0 z-[100] flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" @click="showAddModal = false"></div>
+        <div class="relative bg-[#111] border border-[#222] rounded-3xl p-6 w-full max-w-md" @click.stop>
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-xl font-bold text-white">Новое упражнение</h3>
+                <button @click="showAddModal = false" class="p-2 hover:bg-[#222] rounded-full transition-colors">
+                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <form hx-post="/exercises" hx-target="#exercise-list" hx-swap="innerHTML"
+                @htmx:after-request="showAddModal = false" class="space-y-4">
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-400 mb-2">Название</label>
+                    <input type="text" name="name" required
+                        class="w-full bg-[#0A0A0A] border border-[#222] text-white px-4 py-3 rounded-xl focus:border-[#F97316] outline-none"
+                        placeholder="Название упражнения">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-400 mb-2">Группа мышц</label>
+                    <select name="muscleGroup" required
+                        class="w-full bg-[#0A0A0A] border border-[#222] text-white px-4 py-3 rounded-xl focus:border-[#F97316] outline-none appearance-none">
+                        <th:block th:each="mg : ${muscleGroups}">
+                            <option th:value="${mg.name()}" th:text="${mg.name()}"></option>
+                        </th:block>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-400 mb-2">Оборудование</label>
+                    <select name="equipment" required
+                        class="w-full bg-[#0A0A0A] border border-[#222] text-white px-4 py-3 rounded-xl focus:border-[#F97316] outline-none appearance-none">
+                        <th:block th:each="eq : ${equipments}">
+                            <option th:value="${eq.name()}" th:text="${eq.name()}"></option>
+                        </th:block>
+                    </select>
+                </div>
+
+                <div class="flex gap-3 pt-4">
+                    <button type="button" @click="showAddModal = false"
+                        class="flex-1 bg-[#1A1A1A] hover:bg-[#222] text-white font-medium py-3 rounded-xl transition-colors border border-[#333]">
+                        Отмена
+                    </button>
+                    <button type="submit"
+                        class="flex-1 bg-[#F97316] hover:bg-[#e06612] text-white font-medium py-3 rounded-xl transition-colors">
+                        Сохранить
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

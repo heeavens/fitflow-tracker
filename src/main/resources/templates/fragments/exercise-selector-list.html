@@ -1,0 +1,38 @@
+<th:block th:fragment="list" xmlns:th="http://www.thymeleaf.org">
+    <th:block th:if="${exercises != null and !exercises.isEmpty()}">
+        <div th:each="ex : ${exercises}" th:data-id="${ex.id}" th:data-name="${ex.name}"
+            @click="selectExercise({id: $el.dataset.id, name: $el.dataset.name})"
+            class="bg-[#111] border border-[#222] rounded-xl p-3 flex items-center justify-between hover:border-[#F97316] hover:bg-[#1A1A1A] transition-all cursor-pointer group">
+            <div class="flex items-center gap-3">
+                <div
+                    class="w-10 h-10 rounded-lg bg-[#222] flex items-center justify-center text-[#F97316] group-hover:scale-110 transition-transform">
+                    <img th:if="${ex.iconPath != null}" th:src="${ex.iconPath}" class="w-6 h-6 object-contain">
+                    <svg th:unless="${ex.iconPath != null}" class="w-5 h-5" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                </div>
+                <div>
+                    <h4 class="font-medium text-white text-sm" th:text="${ex.name}">Упражнение</h4>
+                    <div class="flex items-center gap-2 mt-0.5">
+                        <span class="text-[10px] text-gray-400 uppercase tracking-wider"
+                            th:text="${ex.muscleGroup}">ГРУППА</span>
+                        <span class="text-[10px] text-gray-600">•</span>
+                        <span class="text-[10px] text-gray-500" th:text="${ex.equipment}">Оборудование</span>
+                    </div>
+                </div>
+            </div>
+            <div class="text-[#F97316] opacity-0 group-hover:opacity-100 transition-opacity">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                </svg>
+            </div>
+        </div>
+    </th:block>
+
+    <div th:if="${exercises == null or exercises.isEmpty()}"
+        class="flex flex-col items-center justify-center py-10 text-gray-500">
+        <p class="text-sm">Ничего не найдено</p>
+    </div>
+</th:block>

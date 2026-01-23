@@ -32,6 +32,7 @@ public class CalendarController {
     public String calendarPage(Principal principal,
             @RequestParam(required = false) Integer year,
             @RequestParam(required = false) Integer month,
+            @RequestHeader(value = "HX-Request", required = false) String hxRequest,
             Model model) {
         User user = userService.findByUsername(principal.getName());
 
@@ -46,7 +47,11 @@ public class CalendarController {
         model.addAttribute("yearMonth", yearMonth);
         model.addAttribute("year", displayYear);
         model.addAttribute("month", displayMonth);
+        model.addAttribute("activeTab", "calendar");
 
+        if (hxRequest != null) {
+            return "calendar/partials/content :: content";
+        }
         return "calendar/index";
     }
 

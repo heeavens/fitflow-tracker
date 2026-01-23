@@ -52,15 +52,15 @@ public class WorkoutService {
             throw new IllegalStateException("Тренировка уже завершена");
         }
 
-        workout.setEndTime(LocalDateTime.now());
-        workout.setIsActive(false);
+        LocalDateTime potentialEndTime = LocalDateTime.now();
+        long durationMinutes = java.time.Duration.between(workout.getStartTime(), potentialEndTime).toMinutes();
 
-        Integer durationMinutes = workout.getDurationMinutes();
-        if (durationMinutes != null && durationMinutes < 1) {
-            workoutSetRepository.deleteByWorkout(workout);
-            workoutRepository.delete(workout);
-            throw new IllegalStateException("Тренировка слишком короткая (менее 1 минуты)");
+        if (durationMinutes < 1) {
+            throw new IllegalStateException("Тренировка слишком короткая (менее 1 минуты). Подождите немного.");
         }
+
+        workout.setEndTime(potentialEndTime);
+        workout.setIsActive(false);
 
         Workout savedWorkout = workoutRepository.save(workout);
         streakService.updateStreak(user, workout.getDate());
@@ -156,6 +156,14 @@ public class WorkoutService {
                 workout.getDate(),
                 workout.getDurationMinutes(),
                 exerciseIds.size());
+    }
+
+    public Map<Exercise, List<WorkoutSet>> groupSetsByExercise(List<WorkoutSet> sets) {
+        Map<Exercise, List<WorkoutSet>> grouped = new LinkedHashMap<>();
+        for (WorkoutSet set : sets) {
+            grouped.computeIfAbsent(set.getExercise(), k -> new ArrayList<>()).add(set);
+        }
+        return grouped;
     }
 
     private void validateWorkoutOwnership(Workout workout, User user) {

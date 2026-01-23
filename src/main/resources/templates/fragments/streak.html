@@ -1,0 +1,59 @@
+<div th:fragment="streakCard(streak)" class="bg-[#111] p-5 rounded-3xl border border-[#222]"
+    xmlns:th="http://www.thymeleaf.org">
+    <div class="flex justify-between items-center mb-4">
+        <h3 class="text-lg font-medium">Ваш стрик</h3>
+        <a href="/calendar" hx-get="/calendar" hx-target="#main-content" hx-push-url="true"
+            class="text-[#F97316] text-sm cursor-pointer hover:text-[#e06612] transition-colors">
+            Календарь
+        </a>
+    </div>
+
+    <div class="flex items-center justify-between gap-4">
+        <div class="flex flex-col items-center justify-center w-16 h-16 rounded-full bg-[#F97316] text-black">
+            <svg class="w-5 h-5 fill-black" viewBox="0 0 24 24">
+                <path
+                    d="M12 23c6.075 0 11-4.925 11-11S18.075 1 12 1 1 5.925 1 12s4.925 11 11 11zm-1.5-6.5v-6l5 3-5 3z" />
+            </svg>
+            <span class="text-sm font-bold -mt-0.5" th:text="${streak.currentStreak}">0</span>
+            <span class="text-[9px] leading-none">недель</span>
+        </div>
+
+        <div class="flex-1 text-center">
+            <p class="text-gray-400 text-xs mb-1">Лучший результат</p>
+            <p class="text-2xl font-bold text-white font-led">
+                <span th:text="${streak.longestStreak}">0</span>
+                <span class="text-sm text-gray-500 font-normal">недель</span>
+            </p>
+        </div>
+
+        <div class="flex flex-col items-center gap-1">
+            <svg class="w-8 h-8 text-[#F97316]" fill="currentColor" viewBox="0 0 24 24">
+                <path
+                    d="M12 2C6.486 2 2 6.486 2 12s4.486 10 10 10 10-4.486 10-10S17.514 2 12 2zm0 18c-4.411 0-8-3.589-8-8s3.589-8 8-8 8 3.589 8 8-3.589 8-8 8z" />
+                <path d="M13 7h-2v5.414l3.293 3.293 1.414-1.414L13 11.586z" />
+            </svg>
+            <span class="text-[10px] text-gray-500">Текущая неделя</span>
+        </div>
+    </div>
+</div>
+
+<div th:fragment="streakCardCompact(streak)"
+    class="bg-[#111] p-4 rounded-2xl border border-[#222] flex items-center justify-between"
+    xmlns:th="http://www.thymeleaf.org">
+    <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-[#F97316] flex items-center justify-center">
+            <svg class="w-5 h-5 text-black fill-current" viewBox="0 0 24 24">
+                <path
+                    d="M12.5 2c-4.136 0-7.5 3.364-7.5 7.5 0 6.5 7.5 12.5 7.5 12.5s7.5-6 7.5-12.5c0-4.136-3.364-7.5-7.5-7.5z" />
+            </svg>
+        </div>
+        <div>
+            <p class="text-white font-bold font-led text-lg" th:text="${streak.currentStreak}">0</p>
+            <p class="text-gray-500 text-xs">недель подряд</p>
+        </div>
+    </div>
+    <div class="text-right">
+        <p class="text-gray-400 text-xs">Рекорд</p>
+        <p class="text-white font-medium" th:text="${streak.longestStreak}">0</p>
+    </div>
+</div>
