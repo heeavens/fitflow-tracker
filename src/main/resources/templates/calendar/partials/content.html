@@ -1,3 +1,7 @@
+<!-- [CHANGE LOG]
+     - Wrapped workout details in th:block to prevent NPE when workout is null
+     - Added conditional rendering for details
+-->
 <div th:fragment="content" class="h-full overflow-y-auto scrollbar-hide p-4 pb-32 flex flex-col gap-6 animate-fade-in"
     x-data="calendarComponent()" xmlns:th="http://www.thymeleaf.org">
 
@@ -30,7 +34,10 @@
     </div>
 
     <div id="workout-details" class="space-y-4">
-        <div class="flex flex-col items-center justify-center py-12 text-gray-500">
+        <th:block th:if="${workout != null}">
+            <div th:replace="~{fragments/workout-details :: detailsModal}"></div>
+        </th:block>
+        <div th:unless="${workout}" class="flex flex-col items-center justify-center py-12 text-gray-500">
             <div class="w-16 h-16 rounded-full bg-[#1A1A1A] flex items-center justify-center mb-4">
                 <svg class="w-8 h-8 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"

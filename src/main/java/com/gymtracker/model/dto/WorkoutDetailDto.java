@@ -2,23 +2,25 @@ package com.gymtracker.model.dto;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Map;
 
 public class WorkoutDetailDto {
 
     private Long id;
     private LocalDate date;
     private Integer durationMinutes;
-    private Map<String, List<SetInfo>> exerciseSets;
+    private Summary summary;
+    private List<ExerciseDetail> exercises;
 
     public WorkoutDetailDto() {
     }
 
-    public WorkoutDetailDto(Long id, LocalDate date, Integer durationMinutes, Map<String, List<SetInfo>> exerciseSets) {
+    public WorkoutDetailDto(Long id, LocalDate date, Integer durationMinutes, Summary summary,
+            List<ExerciseDetail> exercises) {
         this.id = id;
         this.date = date;
         this.durationMinutes = durationMinutes;
-        this.exerciseSets = exerciseSets;
+        this.summary = summary;
+        this.exercises = exercises;
     }
 
     public Long getId() {
@@ -45,61 +47,97 @@ public class WorkoutDetailDto {
         this.durationMinutes = durationMinutes;
     }
 
-    public Map<String, List<SetInfo>> getExerciseSets() {
-        return exerciseSets;
+    public Summary getSummary() {
+        return summary;
     }
 
-    public void setExerciseSets(Map<String, List<SetInfo>> exerciseSets) {
-        this.exerciseSets = exerciseSets;
+    public void setSummary(Summary summary) {
+        this.summary = summary;
     }
 
-    public static class SetInfo {
+    public List<ExerciseDetail> getExercises() {
+        return exercises;
+    }
 
-        private Integer setNumber;
-        private Integer reps;
-        private Double weight;
-        private Boolean isWarmup;
+    public void setExercises(List<ExerciseDetail> exercises) {
+        this.exercises = exercises;
+    }
 
-        public SetInfo() {
+    public static class Summary {
+        private int totalSets;
+        private int totalReps;
+        private double totalVolume;
+
+        public Summary(int totalSets, int totalReps, double totalVolume) {
+            this.totalSets = totalSets;
+            this.totalReps = totalReps;
+            this.totalVolume = totalVolume;
         }
 
-        public SetInfo(Integer setNumber, Integer reps, Double weight, Boolean isWarmup) {
+        public int getTotalSets() {
+            return totalSets;
+        }
+
+        public int getTotalReps() {
+            return totalReps;
+        }
+
+        public double getTotalVolume() {
+            return totalVolume;
+        }
+    }
+
+    public static class ExerciseDetail {
+        private String name;
+        private String muscleGroup;
+        private List<SetDetail> sets;
+
+        public ExerciseDetail(String name, String muscleGroup, List<SetDetail> sets) {
+            this.name = name;
+            this.muscleGroup = muscleGroup;
+            this.sets = sets;
+        }
+
+        public String getName() {
+            return name;
+        }
+
+        public String getMuscleGroup() {
+            return muscleGroup;
+        }
+
+        public List<SetDetail> getSets() {
+            return sets;
+        }
+    }
+
+    public static class SetDetail {
+        private int setNumber;
+        private int reps;
+        private double weight;
+        private boolean warmup;
+
+        public SetDetail(int setNumber, int reps, double weight, boolean warmup) {
             this.setNumber = setNumber;
             this.reps = reps;
             this.weight = weight;
-            this.isWarmup = isWarmup;
+            this.warmup = warmup;
         }
 
-        public Integer getSetNumber() {
+        public int getSetNumber() {
             return setNumber;
         }
 
-        public void setSetNumber(Integer setNumber) {
-            this.setNumber = setNumber;
-        }
-
-        public Integer getReps() {
+        public int getReps() {
             return reps;
         }
 
-        public void setReps(Integer reps) {
-            this.reps = reps;
-        }
-
-        public Double getWeight() {
+        public double getWeight() {
             return weight;
         }
 
-        public void setWeight(Double weight) {
-            this.weight = weight;
-        }
-
-        public Boolean getIsWarmup() {
-            return isWarmup;
-        }
-
-        public void setIsWarmup(Boolean isWarmup) {
-            this.isWarmup = isWarmup;
+        public boolean isWarmup() {
+            return warmup;
         }
     }
 }

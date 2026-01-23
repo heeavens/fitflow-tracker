@@ -1,3 +1,7 @@
+// [CHANGE LOG]
+// - Implemented session persistence for workout selection (lastWorkoutId)
+// - Added workoutId parameter to calendarPage for deep linking
+// - Added getWorkoutDetails method using session
 package com.gymtracker.controller;
 
 import com.gymtracker.model.dto.WorkoutDetailDto;
@@ -32,13 +36,44 @@ public class CalendarController {
     public String calendarPage(Principal principal,
             @RequestParam(required = false) Integer year,
             @RequestParam(required = false) Integer month,
+            @RequestParam(required = false) Long workoutId,
             @RequestHeader(value = "HX-Request", required = false) String hxRequest,
-            Model model) {
+            Model model,
+            jakarta.servlet.http.HttpSession session) {
         User user = userService.findByUsername(principal.getName());
 
+        Long resolvedWorkoutId = workoutId;
+        if (resolvedWorkoutId == null) {
+            resolvedWorkoutId = (Long) session.getAttribute("lastWorkoutId");
+        } else {
+            session.setAttribute("lastWorkoutId", resolvedWorkoutId);
+        }
+
+        WorkoutDetailDto selectedWorkout = null;
+        if (resolvedWorkoutId != null) {
+            try {
+                selectedWorkout = calendarService.getWorkoutDetails(user, resolvedWorkoutId);
+                model.addAttribute("workout", selectedWorkout);
+            } catch (Exception e) {
+                // Ignore if workout not found or doesn't belong to user
+                session.removeAttribute("lastWorkoutId");
+            }
+        }
+
         LocalDate now = LocalDate.now();
-        int displayYear = year != null ? year : now.getYear();
-        int displayMonth = month != null ? month : now.getMonthValue();
+        int displayYear;
+        int displayMonth;
+
+        if (year != null && month != null) {
+            displayYear = year;
+            displayMonth = month;
+        } else if (selectedWorkout != null) {
+            displayYear = selectedWorkout.getDate().getYear();
+            displayMonth = selectedWorkout.getDate().getMonthValue();
+        } else {
+            displayYear = now.getYear();
+            displayMonth = now.getMonthValue();
+        }
 
         Map<LocalDate, Long> workouts = calendarService.getWorkoutsForMonth(user, displayYear, displayMonth);
         YearMonth yearMonth = YearMonth.of(displayYear, displayMonth);
@@ -74,18 +109,22 @@ public class CalendarController {
     }
 
     @GetMapping("/workout/{id}")
-    public String getWorkoutDetails(@PathVariable Long id, Principal principal, Model model) {
+    public String getWorkoutDetails(@PathVariable Long id, Principal principal, Model model,
+            jakarta.servlet.http.HttpSession session) {
         User user = userService.findByUsername(principal.getName());
         WorkoutDetailDto details = calendarService.getWorkoutDetails(user, id);
         model.addAttribute("workout", details);
+        session.setAttribute("lastWorkoutId", id);
         return "fragments/workout-details :: detailsModal";
     }
 
     @GetMapping("/workout/{id}/json")
     @ResponseBody
-    public ResponseEntity<WorkoutDetailDto> getWorkoutDetailsJson(@PathVariable Long id, Principal principal) {
+    public ResponseEntity<WorkoutDetailDto> getWorkoutDetailsJson(@PathVariable Long id, Principal principal,
+            jakarta.servlet.http.HttpSession session) {
         User user = userService.findByUsername(principal.getName());
         WorkoutDetailDto details = calendarService.getWorkoutDetails(user, id);
+        session.setAttribute("lastWorkoutId", id);
         return ResponseEntity.ok(details);
     }
 

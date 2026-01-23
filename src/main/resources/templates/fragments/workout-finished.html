@@ -1,3 +1,6 @@
+<!-- [CHANGE LOG]
+     - Removed location.reload() to enable SPA behavior
+-->
 <div th:fragment="content" class="min-h-full bg-[#0A0A0A] flex items-center justify-center p-4"
     xmlns:th="http://www.thymeleaf.org">
 
@@ -11,7 +14,7 @@
         <h2 class="text-2xl font-bold text-white mb-2">Отличная работа!</h2>
         <p class="text-gray-400 mb-8">Тренировка успешно завершена</p>
 
-        <button @click="$dispatch('close-workout-modal'); location.reload();"
+        <button @click="$dispatch('close-workout-modal')"
             class="w-full bg-[#F97316] hover:bg-[#e06612] text-white font-medium py-4 rounded-xl transition-colors">
             Вернуться к статистике
         </button>

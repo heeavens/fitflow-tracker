@@ -1,3 +1,6 @@
+<!-- [CHANGE LOG]
+     - Removed redundant Start Workout button (moved to content partial)
+-->
 <!DOCTYPE html>
 <html lang="ru" xmlns:th="http://www.thymeleaf.org" th:with="activeTab='stats'">
 
@@ -102,18 +105,7 @@
             <div th:replace="~{stats/partials/content :: content}"></div>
         </main>
 
-        <div id="start-workout-btn" class="absolute bottom-32 left-4 right-4 z-40 pointer-events-none"
-            th:classappend="${hasActiveWorkout} ? 'hidden' : ''">
-            <button id="start-workout-button" hx-post="/workout/start" hx-target="#workout-modal-content"
-                hx-swap="innerHTML"
-                class="w-full bg-[#F97316] hover:bg-[#e06612] text-white font-medium py-4 rounded-full flex items-center justify-center gap-2 transition-colors shadow-lg shadow-orange-900/40 pointer-events-auto">
-                Начать тренировку
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
-                </svg>
-            </button>
-        </div>
+
 
         <nav class="absolute bottom-6 left-4 right-4 z-50"
             th:replace="~{fragments/navbar :: navbar(activeTab='stats')}"></nav>

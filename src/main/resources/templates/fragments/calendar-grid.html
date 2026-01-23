@@ -1,3 +1,6 @@
+<!-- [CHANGE LOG]
+     - Added hx-push-url to day buttons for deep linking state persistence
+-->
 <div th:fragment="calendarGrid" class="bg-[#111] border border-[#222] rounded-3xl p-4"
     xmlns:th="http://www.thymeleaf.org">
 
@@ -27,6 +30,7 @@
             ">
                 <button th:if="${hasWorkout}" th:hx-get="@{/calendar/workout/{id}(id=${workoutId})}"
                     hx-target="#workout-details" hx-swap="innerHTML"
+                    th:hx-push-url="'/calendar?workoutId=' + ${workoutId}"
                     class="flex flex-col items-center justify-center h-10 relative group">
                     <span th:text="${day}"
                         th:class="|w-8 h-8 flex items-center justify-center rounded-full text-sm font-medium transition-all ${isToday ? 'ring-2 ring-[#F97316] ring-offset-2 ring-offset-[#111]' : ''} text-gray-300 hover:bg-[#F97316] hover:text-black group-hover:bg-[#F97316] group-hover:text-black|">

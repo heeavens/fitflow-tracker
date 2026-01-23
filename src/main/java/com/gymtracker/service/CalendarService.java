@@ -1,3 +1,6 @@
+// [CHANGE LOG]
+// - Updated getWorkoutDetails to populate new WorkoutDetailDto structure
+// - Added grouping of sets by exercise
 package com.gymtracker.service;
 
 import com.gymtracker.model.dto.WorkoutDetailDto;
@@ -51,22 +54,53 @@ public class CalendarService {
 
         List<WorkoutSet> sets = workoutSetRepository.findByWorkoutOrderByCreatedAt(workout);
 
-        Map<String, List<WorkoutDetailDto.SetInfo>> exerciseSets = new LinkedHashMap<>();
+        // Group sets by exercise
+        Map<String, List<WorkoutSet>> setsByExercise = new LinkedHashMap<>();
+        // Also keep track of muscle group for each exercise
+        Map<String, String> muscleGroupByExercise = new HashMap<>();
+
         for (WorkoutSet set : sets) {
             String exerciseName = set.getExercise().getName();
-            exerciseSets.computeIfAbsent(exerciseName, k -> new ArrayList<>())
-                    .add(new WorkoutDetailDto.SetInfo(
-                            set.getSetNumber(),
-                            set.getReps(),
-                            set.getWeight(),
-                            set.getIsWarmup()));
+            setsByExercise.computeIfAbsent(exerciseName, k -> new ArrayList<>()).add(set);
+            muscleGroupByExercise.put(exerciseName, set.getExercise().getMuscleGroup().getDisplayName());
         }
+
+        List<WorkoutDetailDto.ExerciseDetail> exerciseDetails = new ArrayList<>();
+        int totalSets = 0;
+        int totalReps = 0;
+        double totalVolume = 0;
+
+        for (Map.Entry<String, List<WorkoutSet>> entry : setsByExercise.entrySet()) {
+            String exerciseName = entry.getKey();
+            List<WorkoutSet> exerciseSets = entry.getValue();
+            String muscleGroup = muscleGroupByExercise.get(exerciseName);
+
+            List<WorkoutDetailDto.SetDetail> setDetails = new ArrayList<>();
+            for (WorkoutSet set : exerciseSets) {
+                setDetails.add(new WorkoutDetailDto.SetDetail(
+                        set.getSetNumber(),
+                        set.getReps(),
+                        set.getWeight(),
+                        set.getIsWarmup()));
+
+                if (!set.getIsWarmup()) {
+                    totalSets++;
+                    totalReps += set.getReps();
+                    totalVolume += set.getWeight() * set.getReps();
+                }
+            }
+
+            exerciseDetails.add(new WorkoutDetailDto.ExerciseDetail(exerciseName, muscleGroup, setDetails));
+        }
+
+        WorkoutDetailDto.Summary summary = new WorkoutDetailDto.Summary(totalSets, totalReps, totalVolume);
 
         return new WorkoutDetailDto(
                 workout.getId(),
                 workout.getDate(),
                 workout.getDurationMinutes(),
-                exerciseSets);
+                summary,
+                exerciseDetails);
     }
 
     public List<WorkoutSummaryDto> getWorkoutsForMonthList(User user, int year, int month) {

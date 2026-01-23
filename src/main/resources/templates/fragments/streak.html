@@ -1,38 +1,64 @@
-<div th:fragment="streakCard(streak)" class="bg-[#111] p-5 rounded-3xl border border-[#222]"
-    xmlns:th="http://www.thymeleaf.org">
-    <div class="flex justify-between items-center mb-4">
-        <h3 class="text-lg font-medium">Ваш стрик</h3>
+<div th:fragment="streakCard(streak)" xmlns:th="http://www.thymeleaf.org">
+    <div class="flex justify-between items-center mb-3 px-1">
+        <h3 class="text-lg font-medium text-white">Your Streak</h3>
         <a href="/calendar" hx-get="/calendar" hx-target="#main-content" hx-push-url="true"
             class="text-[#F97316] text-sm cursor-pointer hover:text-[#e06612] transition-colors">
-            Календарь
+            View Calendar
         </a>
     </div>
 
-    <div class="flex items-center justify-between gap-4">
-        <div class="flex flex-col items-center justify-center w-16 h-16 rounded-full bg-[#F97316] text-black">
-            <svg class="w-5 h-5 fill-black" viewBox="0 0 24 24">
-                <path
-                    d="M12 23c6.075 0 11-4.925 11-11S18.075 1 12 1 1 5.925 1 12s4.925 11 11 11zm-1.5-6.5v-6l5 3-5 3z" />
-            </svg>
-            <span class="text-sm font-bold -mt-0.5" th:text="${streak.currentStreak}">0</span>
-            <span class="text-[9px] leading-none">недель</span>
-        </div>
+    <div class="bg-[#111] p-5 rounded-3xl border border-[#222]">
+        <div class="flex items-center gap-6">
+            <div class="flex flex-col items-center">
+                <div class="relative w-14 h-[72px]">
+                    <svg class="w-14 h-[72px]" viewBox="0 0 56 72" fill="none">
+                        <defs>
+                            <linearGradient id="fireGrad" x1="28" y1="0" x2="28" y2="72" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#FFDD00" />
+                                <stop offset="30%" stop-color="#FF9500" />
+                                <stop offset="60%" stop-color="#F97316" />
+                                <stop offset="100%" stop-color="#EA580C" />
+                            </linearGradient>
+                            <linearGradient id="fireInner" x1="28" y1="30" x2="28" y2="65"
+                                gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#FFEE00" />
+                                <stop offset="50%" stop-color="#FFB800" />
+                                <stop offset="100%" stop-color="#FF8C00" />
+                            </linearGradient>
+                        </defs>
+                        <path d="M28 4C28 4 8 22 8 42C8 58 16.954 68 28 68C39.046 68 48 58 48 42C48 22 28 4 28 4Z"
+                            fill="url(#fireGrad)" />
+                        <path d="M28 28C28 28 18 38 18 50C18 58 22 64 28 64C34 64 38 58 38 50C38 38 28 28 28 28Z"
+                            fill="url(#fireInner)" />
+                        <path d="M28 42C28 42 22 48 22 54C22 58 24.5 62 28 62C31.5 62 34 58 34 54C34 48 28 42 28 42Z"
+                            fill="#FFF3CD" fill-opacity="0.6" />
+                    </svg>
+                    <span
+                        class="absolute inset-0 flex items-center justify-center text-2xl font-bold text-white drop-shadow-lg pt-1"
+                        th:text="${streak.currentStreak}">0</span>
+                </div>
+                <span class="text-gray-400 text-xs mt-1">Weeks</span>
+            </div>
 
-        <div class="flex-1 text-center">
-            <p class="text-gray-400 text-xs mb-1">Лучший результат</p>
-            <p class="text-2xl font-bold text-white font-led">
-                <span th:text="${streak.longestStreak}">0</span>
-                <span class="text-sm text-gray-500 font-normal">недель</span>
-            </p>
-        </div>
+            <div class="flex-1">
+                <div class="flex justify-between mb-2">
+                    <th:block th:each="day : ${streak.weekDays}">
+                        <span class="text-gray-500 text-xs font-medium w-8 text-center"
+                            th:text="${day.dayLetter}">M</span>
+                    </th:block>
+                </div>
 
-        <div class="flex flex-col items-center gap-1">
-            <svg class="w-8 h-8 text-[#F97316]" fill="currentColor" viewBox="0 0 24 24">
-                <path
-                    d="M12 2C6.486 2 2 6.486 2 12s4.486 10 10 10 10-4.486 10-10S17.514 2 12 2zm0 18c-4.411 0-8-3.589-8-8s3.589-8 8-8 8 3.589 8 8-3.589 8-8 8z" />
-                <path d="M13 7h-2v5.414l3.293 3.293 1.414-1.414L13 11.586z" />
-            </svg>
-            <span class="text-[10px] text-gray-500">Текущая неделя</span>
+                <div class="flex justify-between">
+                    <th:block th:each="day : ${streak.weekDays}">
+                        <div
+                            th:class="${day.hadWorkout} ? 
+                            (${day.today} ? 'w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium bg-[#F97316] text-black ring-2 ring-white ring-offset-1 ring-offset-[#111]' : 'w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium bg-[#F97316] text-black') : 
+                            (${day.today} ? 'w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium bg-[#333] text-white ring-1 ring-[#F97316]' : 'w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium bg-[#333] text-gray-400')">
+                            <span th:text="${day.dayNumber}">1</span>
+                        </div>
+                    </th:block>
+                </div>
+            </div>
         </div>
     </div>
 </div>
